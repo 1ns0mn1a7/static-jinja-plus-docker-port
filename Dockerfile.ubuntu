@@ -1,0 +1,18 @@
+FROM ubuntu:24.04
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y python3 python3-pip unzip --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+
+ARG VERSION=0.1.1
+ARG SHA256=47fe12da6118698bbea0ec1bb6f174b9b33540c1643119d41dd2046d2f37e6c7
+
+ADD --checksum=sha256:${SHA256} \
+    https://github.com/przmv/StaticJinjaPlus/archive/refs/tags/${VERSION}.zip /tmp/app.zip
+
+RUN unzip /tmp/app.zip -d /tmp \
+ && mv /tmp/StaticJinjaPlus-${VERSION}/* /app/ \
+ && pip install --break-system-packages --no-cache-dir -r requirements.txt \
+ && rm -rf /tmp/app.zip /tmp/StaticJinjaPlus-${VERSION}
+
+CMD ["python3", "main.py", "--srcpath", "templates_example"]

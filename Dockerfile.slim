@@ -1,0 +1,14 @@
+FROM python:3.12.5-slim
+WORKDIR /app
+
+ARG VERSION=0.1.1
+ARG SHA256=3555bcfd670e134e8360ad934cb5bad1bbe2a7dad24ba7cafa0a3bb8b23c6444
+
+ADD --checksum=sha256:${SHA256} \
+    https://github.com/przmv/StaticJinjaPlus/archive/refs/tags/${VERSION}.tar.gz /tmp/app.tar.gz
+
+RUN tar xzf /tmp/app.tar.gz --strip-components=1 -C /app \
+ && pip install --no-cache-dir -r requirements.txt \
+ && rm /tmp/app.tar.gz
+
+CMD ["python", "main.py", "--srcpath", "templates_example"]
